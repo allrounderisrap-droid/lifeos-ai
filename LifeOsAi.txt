@@ -1,0 +1,1040 @@
+lifeos-ai/
+├── prisma/
+│   └── schema.prisma
+├── public/
+│   └── logo.svg
+├── tailwind.config.js
+├── package.json
+├── tsconfig.json
+├── next.config.js
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── login/
+│   │   └── page.tsx
+│   ├── api/
+│   │   ├── goals/
+│   │   │   └── generate/
+│   │   │       └── route.ts
+│   │   └── tasks/
+│   │       └── route.ts
+│   └── dashboard/
+│       ├── layout.tsx
+│       ├── page.tsx
+│       ├── goals/
+│       │   └── page.tsx
+│       ├── tasks/
+│       │   └── page.tsx
+│       └── community/
+│           └── page.tsx
+└── components/
+    ├── Sidebar.tsx
+    ├── StatCard.tsx
+    └── GlassCard.tsx
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  name          String?
+  passwordHash  String
+  avatarUrl     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  premium       Boolean        @default(false)
+  xp            Int            @default(0)
+  level         Int            @default(1)
+  goals         Goal[]
+  tasks         Task[]
+  habits        Habit[]
+  posts         Post[]
+  comments      Comment[]
+  achievements  UserAchievement[]
+}
+
+model Goal {
+  id          String      @id @default(uuid())
+  title       String
+  targetDate  DateTime
+  difficulty  String
+  category    String
+  progress    Float       @default(0.0)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones  Milestone[]
+  createdAt   DateTime    @default(now())
+}
+
+model Milestone {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  isCompleted Boolean  @default(false)
+  goalId      String
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id            String   @id @default(uuid())
+  title         String
+  priority      String
+  estimatedTime Int
+  isCompleted   Boolean  @default(false)
+  deadline      DateTime
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
+
+model Habit {
+  id          String   @id @default(uuid())
+  name        String
+  streak      Int      @default(0)
+  lastChecked DateTime?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Community {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String
+  posts       Post[]
+}
+
+model Post {
+  id          String    @id @default(uuid())
+  title       String
+  content     String
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  comments    Comment[]
+  createdAt   DateTime  @default(now())
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Achievement {
+  id          String            @id @default(uuid())
+  title       String
+  description String
+  icon        String
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+}
+
+{
+  "name": "lifeos-ai",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.10.2",
+    "clsx": "^2.1.0",
+    "framer-motion": "^11.0.8",
+    "lucide-react": "^0.344.0",
+    "next": "^14.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwind-merge": "^2.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.24",
+    "@types/react": "^18.2.61",
+    "@types/react-dom": "^18.2.19",
+    "autoprefixer": "^10.4.18",
+    "postcss": "^8.4.35",
+    "prisma": "^5.10.2",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.3.3"
+  }
+}
+
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx}",
+    "./components/**/*.{js,ts,jsx,tsx}"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        darkBg: "#09090b",
+        glassBg: "rgba(15, 15, 20, 0.7)",
+        glassBorder: "rgba(255, 255, 255, 0.08)",
+        accentCyan: "#06b6d4",
+        accentViolet: "#8b5cf6"
+      }
+    },
+  },
+  plugins: [],
+}
+
+import "../app/globals.css";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata = {
+  title: "LifeOS AI - Turn Your Dreams Into Daily Action",
+  description: "AI-powered life operating system, planner, and dynamic accountability partner.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="dark">
+      <body className={`${inter.className} bg-darkBg text-gray-100 antialiased`}>
+        {children}
+      </body>
+    </html>
+  );
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #09090b;
+  color: #f4f4f5;
+  overflow-x: hidden;
+}
+
+.glassmorphism {
+  background: rgba(15, 15, 20, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 40px -10px rgba(6, 182, 212, 0.4);
+}
+
+.glow-violet {
+  box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.4);
+}
+
+'use client';
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Zap, Target, Flame, BarChart3, Users, Award, ChevronRight, Check } from 'lucide-react';
+import Link from 'next/link';
+
+export default function LandingPage() {
+  const features = [
+    { icon: <Target className="w-6 h-6 text-cyan-400" />, title: "AI Goal Planner", desc: "Instantly morph open-ended lifelong ambitions into fully systemic step-by-step roadmap execution paths." },
+    { icon: <Zap className="w-6 h-6 text-violet-400" />, title: "Daily Task Engine", desc: "Every morning, receive optimized schedules dynamically aligned precisely with macro goals and priorities." },
+    { icon: <Flame className="w-6 h-6 text-amber-400" />, title: "Habit Synchronization", desc: "Build automated streak loops complete with micro-rewards and proactive vector notifications." },
+    { icon: <BarChart3 className="w-6 h-6 text-emerald-400" />, title: "Deep AI Analytics", desc: "Examine complex cognitive trend metrics, predictability, weakness analysis, and weekly progression models." },
+    { icon: <Users className="w-6 h-6 text-blue-400" />, title: "Syndicate Communities", desc: "Accelerate forward with dedicated cohorts operating under identical trajectories and competitive dashboards." },
+    { icon: <Award className="w-6 h-6 text-fuchsia-400" />, title: "Gamified Metasystem", desc: "Earn experience points, historical achievement badges, and climb global leaderboards as tasks clear." }
+  ];
+
+  return (
+    <div className="min-h-screen bg-darkBg relative overflow-hidden">
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full filter blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-violet-500/10 rounded-full filter blur-[150px] pointer-events-none" />
+
+      <header className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-white/5 relative z-10">
+        <div className="flex items-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-lg shadow-cyan-500/20">Ω</div>
+          <span className="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">LifeOS <span className="text-cyan-400 font-medium">AI</span></span>
+        </div>
+        <nav className="hidden md:flex items-center gap-8 text-sm text-gray-400">
+          <a href="#features" className="hover:text-white transition">Features</a>
+          <a href="#workflow" className="hover:text-white transition">Engine</a>
+          <a href="#pricing" className="hover:text-white transition">Pricing</a>
+        </nav>
+        <Link href="/login" className="px-5 py-2.5 rounded-xl glassmorphism text-sm font-medium hover:bg-white/5 border border-white/10 transition">
+          Enter App
+        </Link>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-6 pt-24 pb-32 relative z-10">
+        <div className="text-center max-w-4xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glassmorphism text-xs text-cyan-400 border border-cyan-500/30 mb-6 font-medium tracking-wide shadow-inner">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" /> Next-Generation Cognitive Matrix Engine Active
+          </motion.div>
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="text-5xl md:text-7xl font-extrabold tracking-tight text-white leading-[1.1] mb-8">
+            Turn Your Dreams Into <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-teal-400 to-violet-500">Daily Action.</span>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            LifeOS AI acts as your execution blueprint. Synthesize goals into modular architectures, coordinate dynamic task adjustments, and operate alongside personalized AI mentorship.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/dashboard/goals" className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 font-semibold text-white shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2 glow-cyan group">
+              Initialize System <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition" />
+            </Link>
+            <a href="#features" className="w-full sm:w-auto px-8 py-4 rounded-xl glassmorphism font-semibold text-white border border-white/10 hover:bg-white/5 transition flex items-center justify-center">
+              Explore Engine Ecosystem
+            </a>
+          </motion.div>
+        </div>
+
+        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="mt-24 p-4 rounded-2xl glassmorphism glow-violet border border-white/10 max-w-5xl mx-auto relative group">
+          <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/10 to-violet-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition duration-700 pointer-events-none" />
+          <div className="h-[450px] bg-black/40 rounded-xl border border-white/5 overflow-hidden flex flex-col">
+            <div className="border-b border-white/5 px-4 py-3 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500/70" />
+              <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
+              <div className="w-3 h-3 rounded-full bg-green-500/70" />
+              <div className="ml-4 text-xs text-gray-500 font-mono tracking-wider">SYSTEM_CORE // LIFEOS_MAIN_CONTAINER</div>
+            </div>
+            <div className="flex-1 p-6 flex gap-6">
+              <div className="w-1/3 border-r border-white/5 pr-4 space-y-3">
+                <div className="h-8 bg-white/5 rounded-lg border border-white/5 flex items-center px-3 text-xs font-semibold text-cyan-400">⚡ Operational Pipeline</div>
+                <div className="h-6 bg-white/5 rounded-lg w-3/4 opacity-60" />
+                <div className="h-6 bg-white/5 rounded-lg w-5/6 opacity-40" />
+                <div className="h-6 bg-white/5 rounded-lg w-2/3 opacity-20" />
+              </div>
+              <div className="flex-1 space-y-4">
+                <div className="p-4 rounded-xl border border-cyan-500/20 bg-cyan-950/20 flex flex-col gap-1">
+                  <div className="text-xs font-mono tracking-widest text-cyan-400">PROMPT INTERFACE</div>
+                  <div className="text-sm font-medium text-gray-200">"Build an immediate 90-day strategy to cross-compile specialized microservice infrastructures and clear advanced algorithms."</div>
+                </div>
+                <div className="p-4 rounded-xl border border-white/5 bg-white/5 space-y-2">
+                  <div className="text-xs font-mono tracking-widest text-violet-400">ENGINE RESPONSE GENERATION</div>
+                  <div className="h-2 bg-gradient-to-r from-cyan-500 to-violet-500 rounded-full w-4/5" />
+                  <div className="h-2 bg-white/5 rounded-full w-full" />
+                  <div className="h-2 bg-white/5 rounded-full w-5/6" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        <section id="features" className="mt-36">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">Architected for Execution. Built for Speed.</h2>
+            <p className="text-gray-400 text-sm md:text-base">Ditch standard static bullet-journal software. Experience a real-time reactive optimization layer mapping all actions directly to micro-milestones.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feat, idx) => (
+              <div key={idx} className="p-6 rounded-2xl glassmorphism border border-white/5 hover:border-white/10 transition group relative">
+                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-4 border border-white/5 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/20 transition">
+                  {feat.icon}
+                </div>
+                <h3 className="text-lg font-semibold text-white mb-2">{feat.title}</h3>
+                <p className="text-sm text-gray-400 leading-relaxed">{feat.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="workflow" className="mt-36 border-t border-white/5 pt-24">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">How It Operates</h2>
+            <p className="text-gray-400">Five structural operations bridging abstraction directly with execution.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 relative">
+            {[
+              { step: "01", title: "Target Objective", desc: "Input macro metrics." },
+              { step: "02", title: "AI Compilation", desc: "Synthesize full roadmaps." },
+              { step: "03", title: "Daily Execution", desc: "Resolve action queues." },
+              { step: "04", title: "Dynamic Analysis", desc: "Refine vector errors." },
+              { step: "05", title: "Objective Mastered", desc: "Climb global layers." }
+            ].map((w, idx) => (
+              <div key={idx} className="p-5 rounded-xl glassmorphism border border-white/5 text-center flex flex-col items-center">
+                <div className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/40 border border-cyan-500/20 px-2 py-0.5 rounded mb-3">{w.step}</div>
+                <h3 className="text-base font-bold text-white mb-1">{w.title}</h3>
+                <p className="text-xs text-gray-400">{w.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="pricing" className="mt-36 border-t border-white/5 pt-24">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">Flexible Matrix Access.</h2>
+            <p className="text-gray-400">Choose the execution depth tailored exactly to your throughput speed.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              { name: "Standard Tier", price: "$0", desc: "Fundamental task mapping mechanics for general productivity tracking.", benefits: ["3 Active Matrix Goal Systems", "Basic Daily Task Generation", "Global Community Entry", "Standard Metric Diagnostics"] },
+              { name: "Pro Matrix", price: "$19", desc: "Deep analytical intelligence and fully flexible algorithmic optimization.", benefits: ["Unlimited Active Goal Matrices", "Realtime AI Cognitive Iteration", "Advanced Trend Metrics", "Full API Access Protocols", "Priority Support Processing"], popular: true },
+              { name: "Infinite Access", price: "$149", desc: "Lifetime computational processing allocation for absolute master execution.", benefits: ["Lifetime System Architecture", "All Frontier Core Upgrades", "Direct Founder Chat Access", "Exclusive Alpha Node Entry", "Tailor-made Integration Layers"] }
+            ].map((p, idx) => (
+              <div key={idx} className={`p-8 rounded-2xl glassmorphism border flex flex-col justify-between relative ${p.popular ? 'border-cyan-500/40 glow-cyan bg-cyan-950/10' : 'border-white/5'}`}>
+                {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-500 to-violet-600 text-[10px] font-mono tracking-widest uppercase font-bold text-white px-3 py-1 rounded-full border border-cyan-400/20">RECOMMENDED NODE</span>}
+                <div>
+                  <h3 className="text-xl font-bold text-white mb-2">{p.name}</h3>
+                  <p className="text-xs text-gray-400 mb-6 leading-relaxed">{p.desc}</p>
+                  <div className="flex items-baseline gap-1 mb-6">
+                    <span className="text-4xl font-extrabold text-white">{p.price}</span>
+                    <span className="text-sm text-gray-500">{p.price !== "$149" ? "/mo" : " flat"}</span>
+                  </div>
+                  <ul className="space-y-3 mb-8">
+                    {p.benefits.map((b, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-gray-300">
+                        <Check className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link href="/dashboard" className={`w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase text-center block transition ${p.popular ? 'bg-gradient-to-r from-cyan-500 to-violet-600 text-white hover:opacity-90 shadow-md shadow-cyan-500/10' : 'glassmorphism text-white border border-white/10 hover:bg-white/5'}`}>
+                  Deploy Interface
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/5 py-12 bg-black/20 text-center relative z-10 text-xs text-gray-500">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>&copy; 2026 LifeOS AI Systems Inc. Engineering absolute behavioral execution structures.</div>
+          <div className="flex gap-6">
+            <a href="#" className="hover:text-white transition">Terms of Architecture</a>
+            <a href="#" className="hover:text-white transition">Privacy Manifest</a>
+            <a href="#" className="hover:text-white transition">Kernel Support</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const router = useRouter();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push('/dashboard');
+  };
+
+  return (
+    <div className="min-h-screen bg-darkBg flex items-center justify-center p-4 relative">
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-cyan-500/5 rounded-full filter blur-[100px] pointer-events-none" />
+      <div className="w-full max-w-md p-8 rounded-2xl glassmorphism border border-white/10 relative z-10 shadow-xl">
+        <div className="text-center mb-8">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center font-bold text-white mx-auto mb-4 shadow-md shadow-cyan-500/20">Ω</div>
+          <h2 className="text-2xl font-bold tracking-tight text-white">System Authorization</h2>
+          <p className="text-xs text-gray-400 mt-1">Initialize authentication protocol credentials</p>
+        </div>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Network Email Identifier</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition font-mono" placeholder="user@identity.net" />
+          </div>
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Security Cipher Key</label>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition font-mono" placeholder="••••••••••••" />
+          </div>
+          <button type="submit" className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 font-semibold text-sm text-white shadow-lg shadow-cyan-500/10 hover:opacity-95 transition mt-2">
+            Verify & Connect Node
+          </button>
+        </form>
+        <div className="mt-6 flex items-center justify-between text-xs text-gray-500 border-t border-white/5 pt-4">
+          <Link href="/" className="hover:text-white transition">← Return Home</Link>
+          <span>No node allocation? <span className="text-cyan-400 cursor-pointer hover:underline">Register</span></span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+'use client';
+
+import React from 'react';
+import Sidebar from '../../components/Sidebar';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-darkBg flex">
+      <Sidebar />
+      <main className="flex-1 min-w-0 max-h-screen overflow-y-auto px-6 py-8 md:px-10">
+        <div className="max-w-6xl mx-auto space-y-8">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Target, CheckSquare, Users, BarChart3, ShieldAlert, LogOut, Home } from 'lucide-react';
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const menuItems = [
+    { icon: <Home className="w-5 h-5" />, label: "Overview", path: "/dashboard" },
+    { icon: <Target className="w-5 h-5" />, label: "AI Goal Matrix", path: "/dashboard/goals" },
+    { icon: <CheckSquare className="w-5 h-5" />, label: "Daily Tasks", path: "/dashboard/tasks" },
+    { icon: <Users className="w-5 h-5" />, label: "Syndicate Hub", path: "/dashboard/community" }
+  ];
+
+  return (
+    <aside className="w-64 border-r border-white/5 bg-black/40 h-screen flex flex-col justify-between shrink-0 sticky top-0 hidden md:flex">
+      <div className="p-6">
+        <div className="flex items-center gap-2 mb-8">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center font-bold text-white text-sm shadow-md">Ω</div>
+          <span className="text-lg font-bold text-white tracking-tight">LifeOS <span className="text-cyan-400 font-normal text-xs font-mono">v1.0</span></span>
+        </div>
+        <nav className="space-y-1.5">
+          {menuItems.map((item, idx) => {
+            const isActive = pathname === item.path;
+            return (
+              <Link key={idx} href={item.path} className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${isActive ? 'bg-gradient-to-r from-cyan-500/10 to-violet-500/10 border border-cyan-500/20 text-cyan-400' : 'text-gray-400 hover:bg-white/5 hover:text-white border border-transparent'}`}>
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="p-6 border-t border-white/5 space-y-4">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center font-bold text-white text-xs">OP</div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-white truncate">Operator Node</div>
+            <div className="text-[10px] font-mono text-cyan-400">LVL 14 // 4,820 XP</div>
+          </div>
+        </div>
+        <Link href="/" className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium text-gray-500 hover:text-red-400 transition">
+          <LogOut className="w-4 h-4" />
+          <span>Disconnect Session</span>
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+import React from 'react';
+
+interface GlassCardProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export default function GlassCard({ children, className = "" }: GlassCardProps) {
+  return (
+    <div className={`p-6 rounded-2xl bg-glassBg backdrop-blur-md border border-glassBorder shadow-xl ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+import React from 'react';
+import GlassCard from './GlassCard';
+
+interface StatCardProps {
+  title: string;
+  value: string | number;
+  sub: string;
+  indicatorColor?: string;
+}
+
+export default function StatCard({ title, value, sub, indicatorColor = "bg-cyan-500" }: StatCardProps) {
+  return (
+    <GlassCard className="relative overflow-hidden group">
+      <div className={`absolute top-0 left-0 w-1 h-full ${indicatorColor}`} />
+      <div className="text-xs font-mono uppercase tracking-widest text-gray-500 mb-1">{title}</div>
+      <div className="text-3xl font-black text-white tracking-tight mb-1">{value}</div>
+      <div className="text-xs text-gray-400 truncate">{sub}</div>
+    </GlassCard>
+  );
+}
+
+'use client';
+
+import React, { useState } from 'react';
+import StatCard from '../../components/StatCard';
+import GlassCard from '../../components/GlassCard';
+import { Flame, CheckCircle2, TrendingUp, Sparkles, BrainCircuit } from 'lucide-react';
+
+export default function DashboardOverview() {
+  const [habits, setHabits] = useState([
+    { name: "Algorithmic Code Architecture", streak: 14, completed: true },
+    { name: "Neuromuscular Hypertrophy Sync", streak: 6, completed: false },
+    { name: "Mindfulness Calibration Session", streak: 22, completed: true }
+  ]);
+
+  const toggleHabit = (index: number) => {
+    const updated = [...habits];
+    updated[index].completed = !updated[index].completed;
+    updated[index].streak += updated[index].completed ? 1 : -1;
+    setHabits(updated);
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/5 pb-6">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-white">System Command Kernel</h1>
+          <p className="text-xs font-mono text-gray-400 mt-1">Real-time compilation of core physiological and processing directives</p>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-500/20 bg-cyan-950/20 text-cyan-400 font-mono text-xs">
+          <BrainCircuit className="w-4 h-4 animate-pulse" /> Neural Synchronization Online // 98.4% Efficiency
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard title="Macro Alignment Index" value="76.2%" sub="↳ +3.4% global velocity increase this cycle" indicatorColor="bg-cyan-400" />
+        <StatCard title="Task Processing Depth" value="11 / 14" sub="↳ 3 advanced critical operations pending" indicatorColor="bg-violet-500" />
+        <StatCard title="Habit Consistency Loop" value="92 Days" sub="↳ Active peak historic temporal performance" indicatorColor="bg-emerald-400" />
+        <StatCard title="Cognitive XP Output" value="4,820" sub="↳ 180 XP needed to achieve tier escalation" indicatorColor="bg-amber-400" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <GlassCard className="lg:col-span-2 space-y-6">
+          <div className="flex items-center justify-between border-b border-white/5 pb-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-base font-bold text-white">Active Core Operational Matrices</h2>
+            </div>
+            <span className="text-[10px] font-mono bg-white/5 px-2 py-1 rounded text-gray-400">3 Managed Sub-Systems</span>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              { target: "Advanced Full-Stack Engineering Domain Mastery", current: 82, color: "from-cyan-500 to-blue-500", deadline: "Target Oct 24, 2026" },
+              { target: "Body Composition Architecture Implementation (-12kg)", current: 45, color: "from-violet-500 to-purple-500", deadline: "Target Dec 12, 2026" },
+              { target: "Digital Media Infrastructure Generation (100k Ecosystem Build)", current: 19, color: "from-amber-500 to-orange-500", deadline: "Target Feb 18, 2027" }
+            ].map((goal, idx) => (
+              <div key={idx} className="p-4 rounded-xl border border-white/5 bg-white/5 space-y-3">
+                <div className="flex justify-between items-start gap-4">
+                  <h3 className="text-sm font-bold text-gray-100">{goal.target}</h3>
+                  <span className="text-xs font-mono text-cyan-400 font-bold bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-500/20">{goal.current}%</span>
+                </div>
+                <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden border border-white/5">
+                  <div className={`h-full bg-gradient-to-r ${goal.color}`} style={{ width: `${goal.current}%` }} />
+                </div>
+                <div className="text-[10px] font-mono text-gray-500">{goal.deadline}</div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+
+        <GlassCard className="space-y-6">
+          <div className="flex items-center justify-between border-b border-white/5 pb-4">
+            <div className="flex items-center gap-2">
+              <Flame className="w-4 h-4 text-amber-400" />
+              <h2 className="text-base font-bold text-white">Habit Sync Matrix</h2>
+            </div>
+            <span className="text-[10px] font-mono text-amber-400">Daily Recalibration</span>
+          </div>
+
+          <div className="space-y-3">
+            {habits.map((habit, idx) => (
+              <div key={idx} onClick={() => toggleHabit(idx)} className={`p-3.5 rounded-xl border cursor-pointer select-none transition flex items-center justify-between ${habit.completed ? 'bg-emerald-950/10 border-emerald-500/30' : 'bg-white/5 border-white/5 hover:border-white/10'}`}>
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className={`w-5 h-5 shrink-0 ${habit.completed ? 'text-emerald-400 fill-emerald-400/10' : 'text-gray-600'}`} />
+                  <span className={`text-xs font-medium ${habit.completed ? 'text-gray-300 line-through' : 'text-gray-100'}`}>{habit.name}</span>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] font-mono text-amber-400 font-bold bg-amber-950/30 px-2 py-0.5 rounded border border-amber-500/20">
+                  <span>{habit.streak}d</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
+
+      <GlassCard className="p-5 flex flex-col md:flex-row items-center justify-between gap-4 border border-violet-500/20 bg-violet-950/10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400"><Sparkles className="w-5 h-5" /></div>
+          <div>
+            <h4 className="text-sm font-bold text-white">AI Executive Directive Optimization Prompt</h4>
+            <p className="text-xs text-gray-400 mt-0.5">Your core cognitive load model notes exhaustion vectors inside midday coding routines. Recommended action: structural pacing split.</p>
+          </div>
+        </div>
+        <button className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs tracking-wider uppercase transition shrink-0">Apply Tactical Re-route</button>
+      </GlassCard>
+    </div>
+  );
+}
+
+'use client';
+
+import React, { useState } from 'react';
+import GlassCard from '../../../components/GlassCard';
+import { Target, BrainCircuit, ArrowRight, Layers, GraduationCap, CheckCircle2 } from 'lucide-react';
+
+interface RoadmapStep {
+  title: string;
+  desc: string;
+  milestones: string[];
+}
+
+export default function GoalPlannerPage() {
+  const [prompt, setPrompt] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [roadmap, setRoadmap] = useState<RoadmapStep[] | null>(null);
+
+  const handleGenerateRoadmap = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    setLoading(true);
+    
+    try {
+      const res = await fetch('/api/goals/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      setRoadmap(data.roadmap);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-black tracking-tight text-white">AI Deep Goal Generation</h1>
+        <p className="text-xs font-mono text-gray-400 mt-1">Transform open-ended lifelong ambitions into concrete multi-tiered algorithmic roadmaps</p>
+      </div>
+
+      <GlassCard className="border border-cyan-500/20 glow-cyan">
+        <form onSubmit={handleGenerateRoadmap} className="space-y-4">
+          <label className="block text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">Input Core Vision Metric Vector</label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input type="text" required value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g., I want to clear advanced technical algorithms and engineer robust microservice systems..." className="flex-1 px-4 py-3.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition font-medium" />
+            <button type="submit" disabled={loading} className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg hover:opacity-95 disabled:opacity-50 transition shrink-0">
+              {loading ? 'Synthesizing Architecture...' : <>Compile Execution Roadmap <ArrowRight className="w-4 h-4" /></>}
+            </button>
+          </div>
+        </form>
+      </GlassCard>
+
+      {roadmap && (
+        <div className="space-y-6">
+          <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+            <BrainCircuit className="w-5 h-5 text-cyan-400" />
+            <h2 className="text-lg font-bold text-white">Compiled Execution Roadmaps</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {roadmap.map((step, idx) => (
+              <GlassCard key={idx} className="relative space-y-4 border border-white/5 hover:border-cyan-500/20 transition">
+                <div className="absolute top-4 right-4 text-xs font-mono bg-cyan-950/60 border border-cyan-500/20 px-2 py-0.5 rounded text-cyan-400 font-bold">PHASE 0{idx + 1}</div>
+                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5 text-cyan-400"><Layers className="w-5 h-5" /></div>
+                <div>
+                  <h3 className="text-sm font-bold text-white">{step.title}</h3>
+                  <p className="text-xs text-gray-400 mt-1 leading-relaxed">{step.desc}</p>
+                </div>
+                <div className="border-t border-white/5 pt-4 space-y-2">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-gray-500 font-bold">Target Operational Directives</div>
+                  {step.milestones.map((m, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-gray-300">
+                      <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
+                      <span>{m}</span>
+                    </div>
+                  ))}
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+import { NextResponse } from 'next/server';
+
+export async function POST(req: Request) {
+  try {
+    const { prompt } = await req.json();
+
+    // Deterministic architecture mapping block optimized to mock dynamic AI deep roadmap generations
+    const structure = [
+      {
+        title: "Inception & Foundations",
+        desc: "Build absolute fundamentals, core infrastructure configurations, and clear baseline system constraints.",
+        milestones: ["Establish localized execution environments and repository layouts.", "Analyze fundamental theoretical concepts and core dynamic operational constraints.", "Build core standard structural modules."]
+      },
+      {
+        title: "Algorithmic Integration",
+        desc: "Construct intermediate logic modules, perform heavy systems debugging, and build localized scaling layers.",
+        milestones: ["Integrate core complexity logic pipelines directly with processing endpoints.", "Conduct modular load profiling tests and isolate interface latency parameters.", "Implement advanced algorithmic processing routines."]
+      },
+      {
+        title: "Scale & Deployment Core",
+        desc: "Optimize absolute rendering output speeds, build dynamic distribution protocols, and launch production pipelines.",
+        milestones: ["Deploy structural systems directly into fully automated geo-distributed endpoints.", "Configure absolute integrity metrics, monitoring architectures, and notification matrices.", "Execute deep end-to-end load validation operations."]
+      }
+    ];
+
+    return NextResponse.json({ success: true, roadmap: structure });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: "Internal processing error occurred" }, { status: 500 });
+  }
+}
+
+'use client';
+
+import React, { useState } from 'react';
+import GlassCard from '../../../components/GlassCard';
+import { CheckSquare, Square, Plus, Trash2, Calendar, AlertTriangle } from 'lucide-react';
+
+interface Task {
+  id: string;
+  title: string;
+  priority: 'CRITICAL' | 'STANDARD' | 'LOW';
+  eta: string;
+  completed: boolean;
+}
+
+export default function TasksPage() {
+  const [tasks, setTasks] = useState<Task[]>([
+    { id: '1', title: 'Compile and test localized database schema migration layers', priority: 'CRITICAL', eta: '45 mins', completed: false },
+    { id: '2', title: 'Refactor Framer Motion responsive mobile navigation layout triggers', priority: 'STANDARD', eta: '30 mins', completed: true },
+    { id: '3', title: 'Review structural AI memory retention vectors inside API middleware', priority: 'LOW', eta: '60 mins', completed: false }
+  ]);
+  const [newTitle, setNewTitle] = useState('');
+
+  const addTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    const task: Task = {
+      id: Date.now().toString(),
+      title: newTitle,
+      priority: 'STANDARD',
+      eta: '30 mins',
+      completed: false
+    };
+    setTasks([...tasks, task]);
+    setNewTitle('');
+  };
+
+  const toggleTask = (id: string) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+  };
+
+  const deleteTask = (id: string) => {
+    setTasks(tasks.filter(t => t.id !== id));
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-white">Daily Operations Queue</h1>
+          <p className="text-xs font-mono text-gray-400 mt-1">Real-time daily task matrix synchronized directly with high-level goals</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          <GlassCard className="p-4">
+            <form onSubmit={addTask} className="flex gap-2">
+              <input type="text" required value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Inject immediate operational objective into daily queue..." className="flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/5 text-xs text-white focus:outline-none focus:border-cyan-500/50 transition font-medium" />
+              <button type="submit" className="px-4 py-2.5 rounded-xl bg-white text-black hover:bg-white/90 font-bold text-xs tracking-wider uppercase transition flex items-center gap-1 shrink-0"><Plus className="w-4 h-4" /> Inject</button>
+            </form>
+          </GlassCard>
+
+          <div className="space-y-2.5">
+            {tasks.map((task) => (
+              <div key={task.id} className={`p-4 rounded-xl border flex items-center justify-between gap-4 transition select-none ${task.completed ? 'bg-black/20 border-white/5 opacity-50' : 'bg-glassBg border-glassBorder hover:border-white/10'}`}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div onClick={() => toggleTask(task.id)} className="cursor-pointer text-gray-400 hover:text-cyan-400 transition shrink-0">
+                    {task.completed ? <CheckSquare className="w-5 h-5 text-cyan-400" /> : <Square className="w-5 h-5" />}
+                  </div>
+                  <span className={`text-xs font-medium truncate ${task.completed ? 'text-gray-500 line-through' : 'text-gray-100'}`}>{task.title}</span>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${task.priority === 'CRITICAL' ? 'bg-red-950/40 border-red-500/30 text-red-400' : task.priority === 'STANDARD' ? 'bg-cyan-950/40 border-cyan-500/30 text-cyan-400' : 'bg-white/5 border-white/5 text-gray-400'}`}>{task.priority}</span>
+                  <span className="text-[10px] font-mono text-gray-500 hidden sm:inline">{task.eta}</span>
+                  <button onClick={() => deleteTask(task.id)} className="text-gray-500 hover:text-red-400 transition"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <GlassCard className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-white/5 pb-3">
+              <Calendar className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">Temporal Sync Allocation</h3>
+            </div>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-400">Total Computational Allocated Block</span>
+                <span className="font-mono text-white font-bold">4.5 Hours</span>
+              </div>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-400">Current Velocity Completion Rate</span>
+                <span className="font-mono text-cyan-400 font-bold">81.4%</span>
+              </div>
+              <div className="w-full bg-black/40 h-1.5 rounded-full overflow-hidden border border-white/5">
+                <div className="h-full bg-cyan-400 rounded-full" style={{ width: '81.4%' }} />
+              </div>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="border border-amber-500/20 bg-amber-950/10 space-y-2">
+            <div className="flex items-center gap-2 text-amber-400">
+              <AlertTriangle className="w-4 h-4" />
+              <h4 className="text-xs font-bold uppercase tracking-wider">Queue Priority Advisory</h4>
+            </div>
+            <p className="text-[11px] text-gray-300 leading-relaxed">System anomalies detected: Your standard progression output metric dropped 4% during early morning operational intervals. Focus optimization layers entirely on Critical task structures first.</p>
+          </GlassCard>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+'use client';
+
+import React, { useState } from 'react';
+import GlassCard from '../../../components/GlassCard';
+import { Users, MessageSquare, ThumbsUp, Trophy, ArrowUpRight } from 'lucide-react';
+
+export default function CommunityPage() {
+  const [cohorts] = useState([
+    { name: "Algorithmic Architecture Guild", operators: 1420, activeDirectives: 32 },
+    { name: "Biomechanical Tuning Syndicate", operators: 840, activeDirectives: 14 },
+    { name: "SaaS Infrastructure Engineers", operators: 2110, activeDirectives: 58 }
+  ]);
+
+  const [posts, setPosts] = useState([
+    { id: '1', author: 'Operator_Hex_01', group: 'Algorithmic Architecture Guild', content: 'Cleared advanced technical graph mapping sequences today using modular custom storage pipelines. Total optimization depth increased by 22%.', likes: 42, comments: 11, liked: false },
+    { id: '2', author: 'Quantum_Builder', group: 'SaaS Infrastructure Engineers', content: 'Just integrated full multi-region edge deployment loops. System response rates scaled downward into absolute low-millisecond brackets globally.', likes: 89, comments: 24, liked: true }
+  ]);
+
+  const handleLike = (id: string) => {
+    setPosts(posts.map(p => {
+      if (p.id === id) {
+        return { ...p, likes: p.liked ? p.likes - 1 : p.likes + 1, liked: !p.liked };
+      }
+      return p;
+    }));
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-black tracking-tight text-white">Syndicate Hub Matrix</h1>
+        <p className="text-xs font-mono text-gray-400 mt-1">Operate concurrently alongside dedicated human clusters tracking aligned operational objectives</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+            <MessageSquare className="w-4 h-4 text-cyan-400" />
+            <h2 className="text-base font-bold text-white">Central Operational Broadcast Feed</h2>
+          </div>
+
+          <div className="space-y-4">
+            {posts.map((post) => (
+              <GlassCard key={post.id} className="space-y-4 border border-white/5 hover:border-white/10 transition">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-bold text-white font-mono">{post.author}</div>
+                    <div className="text-[10px] font-mono text-cyan-400 mt-0.5">{post.group}</div>
+                  </div>
+                  <span className="text-[10px] font-mono text-gray-500">2h ago</span>
+                </div>
+                <p className="text-xs text-gray-300 leading-relaxed font-medium">{post.content}</p>
+                <div className="flex items-center gap-4 border-t border-white/5 pt-3 text-xs text-gray-400">
+                  <button onClick={() => handleLike(post.id)} className={`flex items-center gap-1.5 transition ${post.liked ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+                    <ThumbsUp className="w-4 h-4" /> <span>{post.likes} Vector Syncs</span>
+                  </button>
+                  <div className="flex items-center gap-1.5 cursor-pointer hover:text-white transition">
+                    <MessageSquare className="w-4 h-4" /> <span>{post.comments} Communications</span>
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <GlassCard className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-white/5 pb-3">
+              <Users className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">Active Connected Cohorts</h3>
+            </div>
+            <div className="space-y-3">
+              {cohorts.map((c, i) => (
+                <div key={i} className="p-3 rounded-xl border border-white/5 bg-white/5 flex items-center justify-between group cursor-pointer hover:border-cyan-500/20 transition">
+                  <div>
+                    <h4 className="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition">{c.name}</h4>
+                    <div className="text-[10px] font-mono text-gray-500 mt-0.5">{c.operators} Nodes // {c.activeDirectives} Objectives</div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-gray-600 group-hover:text-cyan-400 transition" />
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+
+          <GlassCard className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-white/5 pb-3">
+              <Trophy className="w-4 h-4 text-amber-400" />
+              <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">Leaderboard Matrix</h3>
+            </div>
+            <div className="space-y-2.5">
+              {[
+                { rank: "01", name: "Null_Pointer_Ex", xp: "14,840 XP", active: true },
+                { rank: "02", name: "Operator_Hex_01", xp: "12,910 XP", active: false },
+                { rank: "03", name: "Async_Awaiter", xp: "11,400 XP", active: false }
+              ].map((l, i) => (
+                <div key={i} className={`flex items-center justify-between p-2 rounded-lg text-xs ${l.active ? 'bg-cyan-500/10 border border-cyan-500/20 text-cyan-400' : 'text-gray-300'}`}>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono font-bold text-gray-500">{l.rank}</span>
+                    <span className="font-medium">{l.name}</span>
+                  </div>
+                  <span className="font-mono text-[11px] font-bold">{l.xp}</span>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+        </div>
+      </div>
+    </div>
+  );
+}
+
